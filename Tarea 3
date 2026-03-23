@@ -1,0 +1,134 @@
+# ==========================================
+# METODO DE JACOBI COMPLETO (3 EJERCICIOS)
+# ==========================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+tolerancia = 1e-6
+max_iter = 100
+
+# ------------------------------------------
+# METODO JACOBI
+# ------------------------------------------
+def jacobi(A, b, tol, max_iter):
+    n = len(A)
+    x = np.zeros(n)
+    sol_exacta = np.linalg.solve(A, b)
+
+    errores_abs = []
+    errores_rel = []
+    errores_cuad = []
+
+    for k in range(max_iter):
+        x_new = np.zeros(n)
+
+        for i in range(n):
+            suma = 0
+            for j in range(n):
+                if j != i:
+                    suma += A[i, j] * x[j]
+
+            x_new[i] = (b[i] - suma) / A[i, i]
+
+        # ERRORES
+        error_abs = np.linalg.norm(x_new - sol_exacta, ord=1)
+        error_rel = error_abs / np.linalg.norm(sol_exacta, ord=1)
+        error_cuad = np.linalg.norm(x_new - sol_exacta, ord=2)
+
+        errores_abs.append(error_abs)
+        errores_rel.append(error_rel)
+        errores_cuad.append(error_cuad)
+
+        print(f"Iter {k+1}: Abs={error_abs:.6f}, Rel={error_rel:.6f}, Cuad={error_cuad:.6f}")
+
+        if np.linalg.norm(x_new - x, ord=np.inf) < tol:
+            break
+
+        x = x_new
+
+    return x, sol_exacta, errores_abs, errores_rel, errores_cuad, k+1
+
+# ------------------------------------------
+# GRAFICA
+# ------------------------------------------
+def graficar(ea, er, ec, it, titulo):
+    plt.figure()
+    plt.plot(range(1, it+1), ea, marker='o')
+    plt.plot(range(1, it+1), er, marker='s')
+    plt.plot(range(1, it+1), ec, marker='d')
+    plt.xlabel("Iteraciones")
+    plt.ylabel("Error")
+    plt.yscale("log")
+    plt.title(titulo)
+    plt.grid()
+    plt.show()
+
+# ==========================================
+# EJERCICIO 1
+# ==========================================
+
+A1 = np.array([
+[10,-1,2,0,0],
+[-1,11,-1,3,0],
+[2,-1,10,-1,0],
+[0,-1,3,8,-2],
+[0,0,2,-2,10]
+], dtype=float)
+
+b1 = np.array([6,25,-11,15,-10], dtype=float)
+
+print("\n===== EJERCICIO 1 =====")
+sol1, exacta1, ea1, er1, ec1, it1 = jacobi(A1, b1, tolerancia, max_iter)
+
+print("Solución aproximada:", sol1)
+print("Solución exacta:", exacta1)
+
+graficar(ea1, er1, ec1, it1, "Errores Ejercicio 1")
+
+# ==========================================
+# EJERCICIO 2
+# ==========================================
+
+A2 = np.array([
+[8,2,-1,0,0,0],
+[3,15,-2,1,0,0],
+[0,-2,12,2,-1,0],
+[0,1,-1,9,-2,1],
+[0,0,-2,3,14,1],
+[0,0,0,1,-2,10]
+], dtype=float)
+
+b2 = np.array([10,24,-18,16,-9,22], dtype=float)
+
+print("\n===== EJERCICIO 2 =====")
+sol2, exacta2, ea2, er2, ec2, it2 = jacobi(A2, b2, tolerancia, max_iter)
+
+print("Solución aproximada:", sol2)
+print("Solución exacta:", exacta2)
+
+graficar(ea2, er2, ec2, it2, "Errores Ejercicio 2")
+
+# ==========================================
+# EJERCICIO 3 (CORREGIDO)
+# ==========================================
+
+A3 = np.array([
+[12,-2,1,0,0,0,0],
+[-3,18,-4,2,0,0,0],
+[1,-2,16,-1,1,0,0],
+[0,2,-1,11,-3,1,0],
+[0,0,-2,4,15,-2,1],
+[0,0,0,1,-3,12,-2],
+[0,0,0,0,1,-2,10]
+], dtype=float)
+
+b3 = np.array([20,35,-5,19,-12,25,-8], dtype=float)
+
+print("\n===== EJERCICIO 3 =====")
+sol3, exacta3, ea3, er3, ec3, it3 = jacobi(A3, b3, tolerancia, max_iter)
+
+print("Solución aproximada:", sol3)
+print("Solución exacta:", exacta3)
+
+graficar(ea3, er3, ec3, it3, "Errores Ejercicio 3")
